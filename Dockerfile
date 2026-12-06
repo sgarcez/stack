@@ -10,5 +10,6 @@ FROM scratch
 COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=builder /stack /stack
 
-EXPOSE 8080
+ENV STACK_PORT=8099
+EXPOSE 8099
 ENTRYPOINT ["/stack"]

@@ -73,3 +73,29 @@ tasks:
     desc: Stop the debug container
     cmds:
       - podman stop {{.CONTAINER_DEBUG}} || true
+
+  # ── appbox ───────────────────────────────────────────────────────────────
+
+  deploy:
+    desc: Deploy the pushed main to appbox (waits for its CI image first)
+    vars:
+      SHA:
+        sh: git rev-parse HEAD
+    preconditions:
+      - sh: test "$(git branch --show-current)" = main
+        msg: "Not on main: merge the work into main first"
+      - sh: test -z "$(git status --porcelain)"
+        msg: "Uncommitted changes: commit them first (only commits are deployed)"
+      - sh: git fetch -q origin main && test "$(git rev-parse origin/main)" = "$(git rev-parse HEAD)"
+        msg: "main isn't pushed (or is behind origin): push first, CI builds the image from GitHub"
+    cmds:
+      - |
+        run=$(gh run list -R sgarcez/stack -w image -c {{.SHA}} -L 1 --json databaseId -q '.[0].databaseId')
+        if [ -z "$run" ]; then echo "no CI run for {{.SHA}} yet: wait a moment and retry" >&2; exit 1; fi
+        gh run watch -R sgarcez/stack "$run" --exit-status >/dev/null || { echo "CI failed: gh run view $run" >&2; exit 1; }
+      - ssh appbox sudo appbox-deploy stack ghcr.io/sgarcez/stack:sha-{{.SHA}}
+
+  logs:
+    desc: Follow the live app's logs on appbox
+    cmds:
+      - ssh appbox journalctl -u app@stack -f

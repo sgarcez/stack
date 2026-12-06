@@ -47,7 +47,7 @@ python3 -c "import secrets; print(secrets.token_hex(16))"
 
 ```bash
 docker build -t stack .
-docker run -p 8080:8080 \
+docker run -p 8099:8099 \
   -e MINIFLUX_URL=https://rss.example.com/ \
   -e STACK_SECRET=$(python3 -c "import secrets; print(secrets.token_hex(16))") \
   stack
@@ -62,6 +62,16 @@ Requires [Task](https://taskfile.dev).
 | `task dev` | Run with `go run` |
 | `task build` | Compile to `./stack` |
 | `task build-and-run` | Build then run |
+| `task deploy` | Deploy the pushed `main` to appbox (waits for its CI image) |
+| `task logs` | Follow the live app's logs on appbox |
+
+## Running at home
+
+CI (`.github/workflows/image.yml`) builds `ghcr.io/sgarcez/stack:sha-<commit>` on every push to
+`main`. `task deploy` tells appbox to run that image as `app@stack` (port 8099, behind NPM's
+forward-auth at `stack.unto.home`). The image listens on 8099 by default; the container answers
+`/health`. Settings live on appbox in `/srv/stack/container.env`, secrets (`STACK_SECRET`,
+`STACK_API_KEYS`) in `/srv/stack/secrets.env`.
 
 ## Themes
 

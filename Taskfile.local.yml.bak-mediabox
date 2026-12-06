@@ -1,0 +1,15 @@
+version: "3"
+
+tasks:
+  build-linux-amd64:
+    desc: Build the Stack binary for Linux amd64
+    cmds:
+      - GOOS=linux GOARCH=amd64 go build -o stack-linux-amd64 .
+
+  release:
+    desc: Build, upload and restart the Stack service on mediabox
+    cmds:
+      - task: build-linux-amd64
+      - ssh arch@mediabox.unto.home "sudo systemctl stop rss-stack.service"
+      - scp stack-linux-amd64 arch@mediabox.unto.home:/home/arch/rss-stack/
+      - ssh arch@mediabox.unto.home "sudo systemctl start rss-stack.service"

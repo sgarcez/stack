@@ -116,6 +116,10 @@ func main() {
 		}
 		noCache(http.FileServer(http.FS(frontendContent))).ServeHTTP(w, r)
 	})
+	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"ok":true}`))
+	})
 	mux.HandleFunc("/theme.css", handleTheme)
 	mux.HandleFunc("/api/login", handleLogin)
 	mux.HandleFunc("/api/logout", handleLogout)
