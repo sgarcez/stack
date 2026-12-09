@@ -68,7 +68,7 @@ Requires [Task](https://taskfile.dev).
 ## Running at home
 
 CI (`.github/workflows/image.yml`) builds `ghcr.io/sgarcez/stack:sha-<commit>` on every push to
-`main`. `task deploy` tells appbox to run that image as `app@stack` (port 8099, behind NPM's
+`main`; appbox deploys each new `main` build by itself within minutes (meganet `plans/auto-deploy.md`). `task deploy` does it at once. appbox runs that image as `app@stack` (port 8099, behind NPM's
 forward-auth at `stack.unto.home`). The image listens on 8099 by default; the container answers
 `/health`. Settings live on appbox in `/srv/stack/container.env`, secrets (`STACK_SECRET`,
 `STACK_API_KEYS`) in `/srv/stack/secrets.env`.
